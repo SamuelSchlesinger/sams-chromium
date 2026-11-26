@@ -485,6 +485,20 @@ void BrowsingDataRemoverImpl::RemoveImpl(
     storage_partition_remove_mask |=
         StoragePartition::REMOVE_DATA_MASK_INTEREST_GROUPS_USER_CLEAR;
   }
+  if (remove_mask &
+      (DATA_TYPE_COOKIES | DATA_TYPE_TRUST_TOKENS | DATA_TYPE_PRIVACY_SANDBOX)) {
+    if (!filter_builder->PartitionedCookiesOnly() &&
+        (!filter_builder->GetStorageKey().has_value() ||
+         filter_builder->GetStorageKey()->IsFirstPartyContext())) {
+      storage_partition_remove_mask |=
+          StoragePartition::REMOVE_DATA_MASK_MODERATED_ENDORSEMENTS;
+      if (remove_mask &
+          (DATA_TYPE_PRIVACY_SANDBOX_INTERNAL | DATA_TYPE_TRUST_TOKENS)) {
+        storage_partition_remove_mask |=
+            StoragePartition::REMOVE_DATA_MASK_MODERATED_ENDORSEMENTS_USER_CLEAR;
+      }
+    }
+  }
   // Like the cookies they protect, device bound sessions are not separated
   // between UNPROTECTED_WEB and other origin types, so they are only removed if
   // UNPROTECTED_WEB is set.
